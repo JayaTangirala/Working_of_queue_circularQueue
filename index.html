@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Queue & Circular Queue Learning Activity</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        h1, h2, h3 {
+            color: #2c3e50;
+        }
+        .container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        .theory-section {
+            flex: 1;
+            min-width: 300px;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .visualization-section {
+            flex: 1;
+            min-width: 300px;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .queue-visualization {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 20px 0;
+        }
+        .queue-container {
+            display: flex;
+            border: 2px solid #3498db;
+            border-radius: 5px;
+            overflow: hidden;
+            margin-bottom: 15px;
+        }
+        .queue-item {
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-right: 1px solid #ddd;
+            background-color: #ecf0f1;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        .queue-item:last-child {
+            border-right: none;
+        }
+        .queue-item.empty {
+            background-color: #f8f9fa;
+            color: #aaa;
+        }
+        .queue-item.front {
+            background-color: #2ecc71;
+            color: white;
+        }
+        .queue-item.rear {
+            background-color: #e74c3c;
+            color: white;
+        }
+        .pointers {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            margin-top: 10px;
+        }
+        .pointer {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .pointer-label {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .pointer-arrow {
+            font-size: 24px;
+            color: #2c3e50;
+        }
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        button {
+            padding: 8px 16px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #2980b9;
+        }
+        button:disabled {
+            background-color: #bdc3c7;
+            cursor: not-allowed;
+        }
+        input {
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            width: 80px;
+        }
+        .code-example {
+            background-color: #2c3e50;
+            color: #ecf0f1;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+        }
+        .log {
+            background-color: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 4px;
+            padding: 10px;
+            height: 150px;
+            overflow-y: auto;
+            margin-top: 20px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+        }
+        .tab-container {
+            margin-top: 20px;
+        }
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid #ddd;
+        }
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border: 1px solid transparent;
+            border-bottom: none;
+            border-radius: 5px 5px 0 0;
+            margin-right: 5px;
+        }
+        .tab.active {
+            background-color: white;
+            border-color: #ddd;
+            border-bottom: 1px solid white;
+            margin-bottom: -1px;
+        }
+        .tab-content {
+            display: none;
+            padding: 20px;
+            background-color: white;
+            border: 1px solid #ddd;
+            border-top: none;
+            border-radius: 0 0 5px 5px;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        .comparison-table th, .comparison-table td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+        }
+        .comparison-table th {
+            background-color: #f2f2f2;
+        }
+    </style>
+</head>
+<body>
+    <h1>Queue & Circular Queue with Front and Rear Pointers</h1>
+    
+   
+        
+        <div class="visualization-section">
+            <h2>Queue Visualization</h2>
+            
+            <div class="tab-container">
+                <div class="tabs">
+                    <div class="tab active" onclick="switchTab('linear')">Linear Queue</div>
+                    <div class="tab" onclick="switchTab('circular')">Circular Queue</div>
+                </div>
+                
+                <div id="linear-tab" class="tab-content active">
+                    <h3>Linear Queue</h3>
+                    <p>Watch how the front and rear pointers move as you enqueue and dequeue elements.</p>
+                    
+                    <div class="queue-visualization">
+                        <div class="queue-container" id="linear-queue">
+                            <!-- Queue items will be generated by JavaScript -->
+                        </div>
+                        <div class="pointers">
+                            <div class="pointer">
+                                <div class="pointer-label">Front: <span id="linear-front">-1</span></div>
+                                <div class="pointer-arrow">↑</div>
+                            </div>
+                            <div class="pointer">
+                                <div class="pointer-label">Rear: <span id="linear-rear">-1</span></div>
+                                <div class="pointer-arrow">↑</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="controls">
+                        <input type="number" id="linear-input" placeholder="Value" min="1" max="99">
+                        <button onclick="linearEnqueue()">Enqueue</button>
+                        <button onclick="linearDequeue()">Dequeue</button>
+                        <button onclick="resetLinearQueue()">Reset</button>
+                    </div>
+                    
+                    <div class="log" id="linear-log">
+                        <!-- Operation logs will appear here -->
+                    </div>
+                </div>
+                
+                <div id="circular-tab" class="tab-content">
+                    <h3>Circular Queue</h3>
+                    <p>Notice how the pointers wrap around when they reach the end of the array.</p>
+                    
+                    <div class="queue-visualization">
+                        <div class="queue-container" id="circular-queue">
+                            <!-- Queue items will be generated by JavaScript -->
+                        </div>
+                        <div class="pointers">
+                            <div class="pointer">
+                                <div class="pointer-label">Front: <span id="circular-front">-1</span></div>
+                                <div class="pointer-arrow">↑</div>
+                            </div>
+                            <div class="pointer">
+                                <div class="pointer-label">Rear: <span id="circular-rear">-1</span></div>
+                                <div class="pointer-arrow">↑</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="controls">
+                        <input type="number" id="circular-input" placeholder="Value" min="1" max="99">
+                        <button onclick="circularEnqueue()">Enqueue</button>
+                        <button onclick="circularDequeue()">Dequeue</button>
+                        <button onclick="resetCircularQueue()">Reset</button>
+                    </div>
+                    
+                    <div class="log" id="circular-log">
+                        <!-- Operation logs will appear here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="theory-section" style="width: 100%; margin-top: 20px;">
+                
+        <h3>Key Takeaways:</h3>
+        <ul>
+            <li>Circular queues solve the memory wastage problem of linear queues</li>
+            <li>The modulo operation (%) is key to implementing circular behavior</li>
+            <li>Both front and rear pointers start at -1 to indicate an empty queue</li>
+            <li>When the queue has only one element, front and rear point to the same index</li>
+        </ul>
+    </div>
+
+    <script>
+        // Queue size
+        const QUEUE_SIZE = 5;
+        
+        // Linear Queue implementation
+        let linearQueue = {
+            arr: new Array(QUEUE_SIZE),
+            front: -1,
+            rear: -1,
+            size: 0
+        };
+        
+        // Circular Queue implementation
+        let circularQueue = {
+            arr: new Array(QUEUE_SIZE),
+            front: -1,
+            rear: -1,
+            size: 0
+        };
+        
+        // Initialize the visualization
+        function init() {
+            // Initialize linear queue visualization
+            const linearQueueContainer = document.getElementById('linear-queue');
+            linearQueueContainer.innerHTML = '';
+            for (let i = 0; i < QUEUE_SIZE; i++) {
+                const item = document.createElement('div');
+                item.className = 'queue-item empty';
+                item.id = `linear-item-${i}`;
+                item.textContent = '';
+                linearQueueContainer.appendChild(item);
+            }
+            
+            // Initialize circular queue visualization
+            const circularQueueContainer = document.getElementById('circular-queue');
+            circularQueueContainer.innerHTML = '';
+            for (let i = 0; i < QUEUE_SIZE; i++) {
+                const item = document.createElement('div');
+                item.className = 'queue-item empty';
+                item.id = `circular-item-${i}`;
+                item.textContent = '';
+                circularQueueContainer.appendChild(item);
+            }
+            
+            updateLinearVisualization();
+            updateCircularVisualization();
+        }
+        
+        // Linear Queue Operations
+        function linearEnqueue() {
+            const input = document.getElementById('linear-input');
+            const value = parseInt(input.value);
+            
+            if (isNaN(value)) {
+                logMessage('linear', 'Please enter a valid number');
+                return;
+            }
+            
+            if (linearQueue.rear === QUEUE_SIZE - 1) {
+                logMessage('linear', 'Queue is full! Cannot enqueue ' + value);
+                return;
+            }
+            
+            if (linearQueue.front === -1) {
+                linearQueue.front = 0;
+            }
+            
+            linearQueue.rear++;
+            linearQueue.arr[linearQueue.rear] = value;
+            linearQueue.size++;
+            
+            updateLinearVisualization();
+            logMessage('linear', 'Enqueued: ' + value);
+            input.value = '';
+        }
+        
+        function linearDequeue() {
+            if (linearQueue.front === -1 || linearQueue.front > linearQueue.rear) {
+                logMessage('linear', 'Queue is empty! Cannot dequeue');
+                return;
+            }
+            
+            const value = linearQueue.arr[linearQueue.front];
+            linearQueue.arr[linearQueue.front] = undefined;
+            linearQueue.front++;
+            linearQueue.size--;
+            
+            // Reset if queue becomes empty
+           // if (linearQueue.front > linearQueue.rear) {
+             //   linearQueue.front = linearQueue.rear = -1;
+            //}
+            
+            updateLinearVisualization();
+            logMessage('linear', 'Dequeued: ' + value);
+        }
+        
+        function resetLinearQueue() {
+            linearQueue = {
+                arr: new Array(QUEUE_SIZE),
+                front: -1,
+                rear: -1,
+                size: 0
+            };
+            updateLinearVisualization();
+            document.getElementById('linear-log').innerHTML = '';
+            logMessage('linear', 'Queue reset');
+        }
+        
+        function updateLinearVisualization() {
+            // Update queue items
+            for (let i = 0; i < QUEUE_SIZE; i++) {
+                const item = document.getElementById(`linear-item-${i}`);
+                if (i >= linearQueue.front && i <= linearQueue.rear && linearQueue.arr[i] !== undefined) {
+                    item.textContent = linearQueue.arr[i];
+                    item.className = 'queue-item';
+                    
+                    if (i === linearQueue.front) {
+                        item.classList.add('front');
+                    }
+                    if (i === linearQueue.rear) {
+                        item.classList.add('rear');
+                    }
+                } else {
+                    item.textContent = '';
+                    item.className = 'queue-item empty';
+                }
+            }
+            
+            // Update pointer labels
+            document.getElementById('linear-front').textContent = linearQueue.front;
+            document.getElementById('linear-rear').textContent = linearQueue.rear;
+        }
+        
+        // Circular Queue Operations
+        function circularEnqueue() {
+            const input = document.getElementById('circular-input');
+            const value = parseInt(input.value);
+            
+            if (isNaN(value)) {
+                logMessage('circular', 'Please enter a valid number');
+                return;
+            }
+            
+            if (circularQueue.size === QUEUE_SIZE) {
+                logMessage('circular', 'Queue is full! Cannot enqueue ' + value);
+                return;
+            }
+            
+            if (circularQueue.front === -1) {
+                circularQueue.front = 0;
+            }
+            
+            circularQueue.rear = (circularQueue.rear + 1) % QUEUE_SIZE;
+            circularQueue.arr[circularQueue.rear] = value;
+            circularQueue.size++;
+            
+            updateCircularVisualization();
+            logMessage('circular', 'Enqueued: ' + value);
+            input.value = '';
+        }
+        
+        function circularDequeue() {
+            if (circularQueue.size === 0) {
+                logMessage('circular', 'Queue is empty! Cannot dequeue');
+                return;
+            }
+            
+            const value = circularQueue.arr[circularQueue.front];
+            circularQueue.arr[circularQueue.front] = undefined;
+            circularQueue.front = (circularQueue.front + 1) % QUEUE_SIZE;
+            circularQueue.size--;
+            
+            // Reset if queue becomes empty
+            if (circularQueue.size === 0) {
+                circularQueue.front = circularQueue.rear = -1;
+            }
+            
+            updateCircularVisualization();
+            logMessage('circular', 'Dequeued: ' + value);
+        }
+        
+        function resetCircularQueue() {
+            circularQueue = {
+                arr: new Array(QUEUE_SIZE),
+                front: -1,
+                rear: -1,
+                size: 0
+            };
+            updateCircularVisualization();
+            document.getElementById('circular-log').innerHTML = '';
+            logMessage('circular', 'Queue reset');
+        }
+        
+        function updateCircularVisualization() {
+            // Update queue items
+            for (let i = 0; i < QUEUE_SIZE; i++) {
+                const item = document.getElementById(`circular-item-${i}`);
+                if (circularQueue.arr[i] !== undefined) {
+                    item.textContent = circularQueue.arr[i];
+                    item.className = 'queue-item';
+                    
+                    if (i === circularQueue.front) {
+                        item.classList.add('front');
+                    }
+                    if (i === circularQueue.rear) {
+                        item.classList.add('rear');
+                    }
+                } else {
+                    item.textContent = '';
+                    item.className = 'queue-item empty';
+                }
+            }
+            
+            // Update pointer labels
+            document.getElementById('circular-front').textContent = circularQueue.front;
+            document.getElementById('circular-rear').textContent = circularQueue.rear;
+        }
+        
+        // Utility functions
+        function logMessage(queueType, message) {
+            const logElement = document.getElementById(`${queueType}-log`);
+            const timestamp = new Date().toLocaleTimeString();
+            logElement.innerHTML += `[${timestamp}] ${message}<br>`;
+            logElement.scrollTop = logElement.scrollHeight;
+        }
+        
+        function switchTab(tabName) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Remove active class from all tabs
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Show selected tab content
+            document.getElementById(`${tabName}-tab`).classList.add('active');
+            
+            // Activate selected tab
+            event.target.classList.add('active');
+        }
+        
+        // Initialize the page
+        window.onload = init;
+    </script>
+</body>
+</html>
